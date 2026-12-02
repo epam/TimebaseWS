@@ -27,11 +27,9 @@ import com.epam.deltix.tbwg.webapp.interceptors.TimebaseLoginInterceptor;
 import com.epam.deltix.tbwg.webapp.model.L2PackageHeader;
 import com.epam.deltix.tbwg.webapp.model.charting.ChartType;
 import com.epam.deltix.tbwg.webapp.model.charting.ChartingFrameDto;
-import com.epam.deltix.tbwg.webapp.services.charting.TimeInterval;
 import com.epam.deltix.tbwg.webapp.services.charting.datasource.MessageSourceFactory;
 import com.epam.deltix.tbwg.webapp.services.charting.datasource.ReactiveMessageSource;
 import com.epam.deltix.tbwg.webapp.services.charting.datasource.ReactiveMessageSourceImpl;
-import com.epam.deltix.tbwg.webapp.services.charting.queries.BookSymbolQueryImpl;
 import com.epam.deltix.tbwg.webapp.services.producers.MessageProducer;
 import com.epam.deltix.tbwg.webapp.services.timebase.TimebaseService;
 import com.epam.deltix.tbwg.webapp.utils.ApiKeyUtils;
@@ -39,7 +37,6 @@ import lombok.SneakyThrows;
 import org.junit.Before;
 import org.junit.jupiter.api.Assertions;
 import org.junit.runner.RunWith;
-import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -48,6 +45,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
@@ -63,12 +61,12 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.Scanner;
 
-import static com.epam.deltix.tbwg.webapp.utils.BordersTimeBarChartsUtils.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = Application.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@AutoConfigureTestRestTemplate
 @ActiveProfiles("testCharting")
 @AutoConfigureMockMvc
 public abstract class ChartingBaseTest {
@@ -109,9 +107,6 @@ public abstract class ChartingBaseTest {
     @MockitoSpyBean
     TimebaseLoginInterceptor loginInterceptor;
 
-    @Mock
-    private BookSymbolQueryImpl bookSymbolQuery;
-
     @Before
     public void before() {
         // Configure the spy TimebaseLoginInterceptor,
@@ -145,23 +140,9 @@ public abstract class ChartingBaseTest {
 //            })).when(timebaseService).getStreamMetadata(any());
 //        }
 
-        Mockito.when(bookSymbolQuery.getType()).thenReturn(chartType);
-        Mockito.when(bookSymbolQuery.getPointInterval()).thenReturn(pointInterval);
-        if (isDynamicBar(pointInterval)) {
-            Mockito.when(bookSymbolQuery.getInterval())
-                    .thenReturn(new TimeInterval(toBeginOfPeriod(startTime, pointInterval, true),
-                            toEndOfPeriod(endTime, pointInterval, true)));
-        } else {
-            Mockito.when(bookSymbolQuery.getInterval())
-                    .thenReturn(new TimeInterval(startTime.toEpochMilli() - (startTime.toEpochMilli() % pointInterval) + 1,
-                            endTime.toEpochMilli() - (endTime.toEpochMilli() % pointInterval) + pointInterval));
-        }
-        Mockito.when(bookSymbolQuery.getStream()).thenReturn(TEST_STREAM);
-        Mockito.when(bookSymbolQuery.getSymbols()).thenReturn(symbols);
-
         ReactiveMessageSource reactiveMessageSource = new ReactiveMessageSourceImpl(messageProducer, messageProducer.getObservable());
-        Mockito.when(messageSourceFactory.buildSource(timebaseService, any(), any(), anyBoolean(), anyBoolean())).thenReturn(reactiveMessageSource);
-        Mockito.when(messageSourceFactory.buildSource(timebaseService, any(), any(), anySet(), any(), anyBoolean(), anyBoolean())).thenReturn(reactiveMessageSource);
+        Mockito.when(messageSourceFactory.buildSource(eq(timebaseService), any(), any(), anyBoolean(), anyBoolean())).thenReturn(reactiveMessageSource);
+        Mockito.when(messageSourceFactory.buildSource(eq(timebaseService), any(), any(), anySet(), any(), anyBoolean(), anyBoolean())).thenReturn(reactiveMessageSource);
     }
 
     public long runTestFullResponseCheck(long pointInterval, Instant startTime, Instant endTime, String resultFilename,
