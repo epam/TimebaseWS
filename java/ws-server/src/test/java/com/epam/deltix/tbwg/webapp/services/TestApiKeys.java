@@ -41,7 +41,7 @@ import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.http.*;
 import org.springframework.messaging.converter.MappingJackson2MessageConverter;
 import org.springframework.messaging.simp.stomp.StompCommand;
@@ -177,7 +177,7 @@ public class TestApiKeys {
     @Test
     public void testWebSocketBaseline() {
         try {
-            StompTestUtils.createWebSocketClient(new MappingJackson2MessageConverter()).connect(
+            StompTestUtils.createWebSocketClient(new MappingJackson2MessageConverter()).connectAsync(
                 String.format("ws://localhost:%d/stomp/v0", port),
                 new WebSocketHttpHeaders(),
                 new StompHeaders(),
@@ -206,7 +206,7 @@ public class TestApiKeys {
         headers.put(ApiKeysAuthenticationService.PAYLOAD_HEADER, Arrays.asList(payload));
 
         GLOBAL_WS_LATCH = new CountDownLatch(1);
-        StompSession session = stompClient.connect(
+        StompSession session = stompClient.connectAsync(
             String.format("ws://localhost:%d/stomp/v0", port),
             new WebSocketHttpHeaders(),
             headers,

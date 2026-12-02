@@ -13,9 +13,10 @@ dependencies {
 
 
     implementation 'org.springframework.boot:spring-boot-starter',
-            'org.springframework.boot:spring-boot-starter-web',
+            'org.springframework.boot:spring-boot-starter-webmvc',
             'org.springframework.boot:spring-boot-starter-websocket',
             'org.springframework.security:spring-security-core',
-            'org.springframework.security:spring-security-web'
+            'org.springframework.security:spring-security-web',
+            'com.fasterxml.jackson.core:jackson-databind'
 }
 

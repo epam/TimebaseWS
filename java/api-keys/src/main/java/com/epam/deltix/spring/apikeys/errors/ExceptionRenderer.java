@@ -28,7 +28,7 @@ public class ExceptionRenderer {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     public void handleHttpEntityResponse(ResponseEntity<?> responseEntity, HttpServletResponse response) throws IOException {
-        response.setStatus(responseEntity.getStatusCodeValue());
+        response.setStatus(responseEntity.getStatusCode().value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.getWriter().write(objectMapper.writeValueAsString(responseEntity.getBody()));
     }

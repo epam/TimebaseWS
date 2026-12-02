@@ -65,7 +65,7 @@ public class WsMonitorSample implements StompSessionHandler {
 
         for (int i = 0; i < 30; ++i) {
             WebSocketStompClient stompClient = createWebSocketClient(new SimpleMessageConverter());
-            StompSession session = stompClient.connect(
+            StompSession session = stompClient.connectAsync(
                 TB_URL + "/stomp/v0",
                 new WebSocketHttpHeaders(),
                 new StompHeaders(),

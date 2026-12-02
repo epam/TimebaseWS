@@ -43,11 +43,11 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.boot.test.mock.mockito.SpyBean;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
@@ -103,10 +103,10 @@ public abstract class ChartingBaseTest {
     @Autowired
     MessageSourceFactory messageSourceFactory;
 
-    @MockBean
+    @MockitoBean
     TimebaseService timebaseService;
 
-    @SpyBean
+    @MockitoSpyBean
     TimebaseLoginInterceptor loginInterceptor;
 
     @Mock
@@ -182,7 +182,7 @@ public abstract class ChartingBaseTest {
                                          MessageType messageType, ChartType chartType, MessageProducer messageProducer,
                                          String[] symbols) {
         setUp(pointInterval, startTime, endTime, messageType, chartType, messageProducer, symbols);
-        UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl("http://localhost:" + port + "/api/v0/charting/dx/" + TEST_STREAM)
+        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString("http://localhost:" + port + "/api/v0/charting/dx/" + TEST_STREAM)
                 .queryParam("startTime", startTime)
                 .queryParam("endTime", endTime)
                 .queryParam("pointInterval", pointInterval)
@@ -218,7 +218,7 @@ public abstract class ChartingBaseTest {
     public long runTestCheckCountOfPoints(long pointInterval, Instant startTime, Instant endTime, MessageType messageType,
                                           ChartType chartType, long countOfPoints, MessageProducer messageProducer, boolean logTime) {
         setUp(pointInterval, startTime, endTime, messageType, chartType, messageProducer, new String[]{TEST_SYMBOL});
-        UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl("http://localhost:" + port + "/api/v0/charting/dx/" + TEST_STREAM)
+        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString("http://localhost:" + port + "/api/v0/charting/dx/" + TEST_STREAM)
                 .queryParam("startTime", startTime)
                 .queryParam("endTime", endTime)
                 .queryParam("pointInterval", pointInterval)

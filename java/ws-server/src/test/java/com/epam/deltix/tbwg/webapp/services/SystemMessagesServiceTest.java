@@ -62,7 +62,7 @@ public class SystemMessagesServiceTest {
     @Test
     public void test() throws InterruptedException, ExecutionException, TimeoutException {
         WebSocketStompClient stompClient = StompTestUtils.createWebSocketClient(new MappingJackson2MessageConverter());
-        StompSession session = stompClient.connect(
+        StompSession session = stompClient.connectAsync(
                 String.format("ws://localhost:%d/stomp/v0", port),
                 new WebSocketHttpHeaders(),
                 new SimpleSessionHandler()

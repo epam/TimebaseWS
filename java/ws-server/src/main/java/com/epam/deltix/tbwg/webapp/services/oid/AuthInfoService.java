@@ -26,7 +26,7 @@ import com.epam.deltix.tbwg.webapp.settings.SecurityOauth2ProviderSettings;
 import com.epam.deltix.tbwg.webapp.settings.UserInfoSettings;
 import com.epam.deltix.tbwg.webapp.utils.TextUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.security.oauth2.resource.OAuth2ResourceServerProperties;
+import org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerProperties;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
