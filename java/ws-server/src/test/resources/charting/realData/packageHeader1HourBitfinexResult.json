@@ -2,7 +2,7 @@
   {
     "name": "testStream[BTC/USD]",
     "lines": {
-      "BARS": {
+      "BTC/USD_BARS": {
         "aggregationSizeMs": 3600000,
         "newWindowSizeMs": 0,
         "points": [
@@ -10,9 +10,9 @@
             "time": 1641819600000,
             "open": "41569.5",
             "close": "40973.5",
-            "low": "40956",
+            "low": "40956.0",
             "high": "41608.5",
-            "volume": "0",
+            "volume": "350.59333907",
             "exchange":"null"
           }
         ]

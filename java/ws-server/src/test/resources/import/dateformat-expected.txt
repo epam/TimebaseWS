@@ -1,0 +1,68 @@
+d-M-yyyy'T'H:mm:ss'Z'
+yyyy-M-d'T'H:mm:ss'Z'
+M/d/yyyy'T'H:mm:ss'Z'
+yyyy/M/d'T'H:mm:ss'Z'
+d MMM yyyy'T'H:mm:ss'Z'
+d MMMM yyyy'T'H:mm:ss'Z'
+d-M-yyyy H:mm:ss
+yyyy-M-d H:mm:ss
+M/d/yyyy H:mm:ss
+yyyy/M/d H:mm:ss
+d MMM yyyy H:mm:ss
+d MMMM yyyy H:mm:ss
+d-M-yyyy'T'H:mm:ss.SSS'Z'
+yyyy-M-d'T'H:mm:ss.SSS'Z'
+M/d/yyyy'T'H:mm:ss.SSS'Z'
+yyyy/M/d'T'H:mm:ss.SSS'Z'
+d MMM yyyy'T'H:mm:ss.SSS'Z'
+d MMMM yyyy'T'H:mm:ss.SSS'Z'
+d-M-yyyy'T'H:mm:ss
+yyyy-M-d'T'H:mm:ss
+M/d/yyyy'T'H:mm:ss
+yyyy/M/d'T'H:mm:ss
+d MMM yyyy'T'H:mm:ss
+d MMMM yyyy'T'H:mm:ss
+d-M-yyyy'T'H:mm:ss.SSS
+yyyy-M-d'T'H:mm:ss.SSS
+M/d/yyyy'T'H:mm:ss.SSS
+yyyy/M/d'T'H:mm:ss.SSS
+d MMM yyyy'T'H:mm:ss.SSS
+d MMMM yyyy'T'H:mm:ss.SSS
+d-M-yyyy H:mm
+yyyy-M-d H:mm
+M/d/yyyy H:mm
+yyyy/M/d H:mm
+d MMM yyyy H:mm
+d MMMM yyyy H:mm
+yyyyMMddHHmmss
+yyyyMMdd HHmmss
+d-M-yyyy H:mm:ss.SSS
+yyyy-M-d H:mm:ss.SSS
+M/d/yyyy H:mm:ss.SSS
+yyyy/M/d H:mm:ss.SSS
+d MMM yyyy H:mm:ss.SSS
+d MMMM yyyy H:mm:ss.SSS
+d-M-yyyy H:mm:ss Z
+yyyy-M-d H:mm:ss Z
+M/d/yyyy H:mm:ss Z
+yyyy/M/d H:mm:ss Z
+d MMM yyyy H:mm:ss Z
+d MMMM yyyy H:mm:ss Z
+d-M-yyyy H:mm:ss.SSS Z
+yyyy-M-d H:mm:ss.SSS Z
+M/d/yyyy H:mm:ss.SSS Z
+yyyy/M/d H:mm:ss.SSS Z
+d MMM yyyy H:mm:ss.SSS Z
+d MMMM yyyy H:mm:ss.SSS Z
+d-M-yyyy'T'H:mm:ss'Z'Z
+yyyy-M-d'T'H:mm:ss'Z'Z
+M/d/yyyy'T'H:mm:ss'Z'Z
+yyyy/M/d'T'H:mm:ss'Z'Z
+d MMM yyyy'T'H:mm:ss'Z'Z
+d MMMM yyyy'T'H:mm:ss'Z'Z
+d-M-yyyy'T'H:mm:ss.SSS'Z'Z
+yyyy-M-d'T'H:mm:ss.SSS'Z'Z
+M/d/yyyy'T'H:mm:ss.SSS'Z'Z
+yyyy/M/d'T'H:mm:ss.SSS'Z'Z
+d MMM yyyy'T'H:mm:ss.SSS'Z'Z
+d MMMM yyyy'T'H:mm:ss.SSS'Z'Z

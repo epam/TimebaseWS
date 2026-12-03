@@ -178,8 +178,30 @@ jar {
     enabled = false
 }
 
+def requiresTimebaseCategory = 'com.epam.deltix.tbwg.webapp.utils.RequiresTimebase'
+
 test {
-    enabled = false
+    jvmArgs += defaultJvmArgs
+
+    // Tests annotated with @Category(RequiresTimebase.class) need an external TimeBase server,
+    // they are run by the separate 'testWithTimebase' task.
+    useJUnit {
+        excludeCategories requiresTimebaseCategory
+    }
+}
+
+task testWithTimebase(type: Test) {
+    group = 'verification'
+    description = 'Runs only tests annotated with @Category(RequiresTimebase.class). Requires TimeBase server at dxtick://localhost:8011 (see application-testApiKeys.yaml).'
+
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    jvmArgs += defaultJvmArgs
+
+    useJUnit {
+        includeCategories requiresTimebaseCategory
+    }
+    shouldRunAfter test
 }
 
 artifacts {

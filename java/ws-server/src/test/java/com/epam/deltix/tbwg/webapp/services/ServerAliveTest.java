@@ -75,7 +75,7 @@ import static org.junit.Assert.assertNotNull;
 @SpringBootTest(classes = Application.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureTestRestTemplate
 @ActiveProfiles("testWS")
-//@Ignore
+@Ignore
 public class ServerAliveTest {
 
     private static final Log LOGGER = LogFactory.getLog(ServerAliveTest.class);

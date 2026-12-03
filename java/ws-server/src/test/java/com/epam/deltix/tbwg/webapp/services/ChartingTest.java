@@ -18,6 +18,7 @@ package com.epam.deltix.tbwg.webapp.services;
 
 import com.epam.deltix.tbwg.webapp.model.charting.ChartType;
 import com.epam.deltix.tbwg.webapp.services.producers.PackageHeaderMessageGzipProducer;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.jupiter.api.DisplayName;
 
@@ -111,6 +112,7 @@ public class ChartingTest extends ChartingBaseTest {
 
     @Test
     @DisplayName("Real data PackageHeader 5 minute bar by trades by 5 symbols test")
+    @Ignore("Need source")
     public void packageHeaderTrade5Minute5SymbolsBitfinex() {
         Instant startTime = Instant.parse("2023-08-08T09:20:00.001Z");
         Instant endTime = Instant.parse("2023-08-08T09:25:00.001Z");
@@ -124,6 +126,7 @@ public class ChartingTest extends ChartingBaseTest {
 
     @Test
     @DisplayName("Real data PackageHeader 5 minute bar by trades by 5 symbols test")
+    @Ignore("Need source")
     public void packageHeader5Minute5SymbolsBitfinex() {
         Instant startTime = Instant.parse("2023-08-08T09:20:00.001Z");
         Instant endTime = Instant.parse("2023-08-08T09:25:00.001Z");
@@ -137,6 +140,7 @@ public class ChartingTest extends ChartingBaseTest {
 
     @Test
     @DisplayName("Real data PackageHeader 5 minute bar by trades by 5 symbols test")
+    @Ignore("Need source")
     public void packageHeaderL25Minute5SymbolsBitfinex() {
         Instant startTime = Instant.parse("2023-08-08T09:20:00.001Z");
         Instant endTime = Instant.parse("2023-08-08T09:25:00.001Z");

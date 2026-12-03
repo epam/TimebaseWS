@@ -198,12 +198,19 @@ public abstract class ChartingBaseTest {
 
     public long runTestCheckCountOfPoints(long pointInterval, Instant startTime, Instant endTime, MessageType messageType,
                                           ChartType chartType, long countOfPoints, MessageProducer messageProducer, boolean logTime) {
-        setUp(pointInterval, startTime, endTime, messageType, chartType, messageProducer, new String[]{TEST_SYMBOL});
+        return runTestCheckCountOfPoints(pointInterval, startTime, endTime, messageType, chartType, countOfPoints,
+                messageProducer, logTime, TEST_SYMBOL);
+    }
+
+    public long runTestCheckCountOfPoints(long pointInterval, Instant startTime, Instant endTime, MessageType messageType,
+                                          ChartType chartType, long countOfPoints, MessageProducer messageProducer, boolean logTime,
+                                          String symbol) {
+        setUp(pointInterval, startTime, endTime, messageType, chartType, messageProducer, new String[]{symbol});
         UriComponentsBuilder builder = UriComponentsBuilder.fromUriString("http://localhost:" + port + "/api/v0/charting/dx/" + TEST_STREAM)
                 .queryParam("startTime", startTime)
                 .queryParam("endTime", endTime)
                 .queryParam("pointInterval", pointInterval)
-                .queryParam("symbols", TEST_SYMBOL)
+                .queryParam("symbols", symbol)
                 .queryParam("type", chartType)
                 .queryParam("correlationId", System.currentTimeMillis());
 
@@ -220,13 +227,13 @@ public abstract class ChartingBaseTest {
         Assertions.assertNotNull(result);
         Assertions.assertEquals(1, result.length, "Result should have only one ChartingFrameDef");
         if (chartType == ChartType.BARS) {
-            Assertions.assertEquals(countOfPoints, result[0].getLines().get(TEST_SYMBOL + "_BARS").getPoints().size(),
+            Assertions.assertEquals(countOfPoints, result[0].getLines().get(symbol + "_BARS").getPoints().size(),
                     "Count of points are different startTime = " + startTime + " endTime = " + endTime);
         } else if (chartType == ChartType.PRICE_LEVELS) {
-            Assertions.assertEquals(countOfPoints, result[0].getLines().get(TEST_SYMBOL + "_TRADES").getPoints().size(),
+            Assertions.assertEquals(countOfPoints, result[0].getLines().get(symbol + "_TRADES").getPoints().size(),
                     "Count of points are different startTime = " + startTime + " endTime = " + endTime);
         } else if (chartType == ChartType.TRADES_BBO) {
-            Assertions.assertEquals(countOfPoints, result[0].getLines().get(TEST_SYMBOL + "_BBO").getPoints().size(),
+            Assertions.assertEquals(countOfPoints, result[0].getLines().get(symbol + "_BBO").getPoints().size(),
                     "Count of points are different startTime = " + startTime + " endTime = " + endTime);
         }
         return endTimestamp - startTimestamp;

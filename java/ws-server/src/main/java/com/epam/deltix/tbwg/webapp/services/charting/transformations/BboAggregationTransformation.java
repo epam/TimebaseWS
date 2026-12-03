@@ -30,7 +30,7 @@ import java.util.Collections;
 /**
  * The transformation aggregates bbo from l1 data and converts into dto.
  */
-public class BboAggregationTransformation extends AbstractChartTransformation<BBOElementDef, BboPoint> {
+public class BboAggregationTransformation extends AbstractChartTransformation<BBOElementDef, InstrumentMessage> {
 
     private final PeriodicityFilter filter;
     private final long startTime;
@@ -65,7 +65,7 @@ public class BboAggregationTransformation extends AbstractChartTransformation<BB
     }
 
     @Override
-    protected void onNextPoint(BboPoint point) {
+    protected void onNextPoint(InstrumentMessage point) {
         if (point instanceof BboPoint) {
             BboPoint bboPoint = (BboPoint) point;
             if (bboPoint.getTimeStampMs() < startTime) {
