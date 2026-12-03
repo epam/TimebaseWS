@@ -21,7 +21,12 @@ import com.epam.deltix.spring.apikeys.errors.ExceptionTranslator;
 import com.epam.deltix.spring.apikeys.utils.RequestUtils;
 import com.epam.deltix.spring.apikeys.utils.RequestWrapper;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.context.SecurityContextHolderStrategy;
+import org.springframework.security.web.context.RequestAttributeSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.util.Assert;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import jakarta.servlet.*;
@@ -36,6 +41,11 @@ public class SessionResolveFilter extends OncePerRequestFilter implements ApiKey
 
     private final ApiKeysAuthenticationService authenticationService;
 
+    private SecurityContextHolderStrategy securityContextHolderStrategy = SecurityContextHolder
+        .getContextHolderStrategy();
+
+    private SecurityContextRepository securityContextRepository = new RequestAttributeSecurityContextRepository();
+
     public SessionResolveFilter(ApiKeysAuthenticationService authenticationService) {
         this.authenticationService = authenticationService;
     }
@@ -47,17 +57,20 @@ public class SessionResolveFilter extends OncePerRequestFilter implements ApiKey
             final String sessionId = RequestUtils.getSessionFromRequest(request);
             final String nonce = RequestUtils.getNonceFromRequest(request);
             if (sessionId != null) {
-                Authentication authentication = authenticationService.authenticate(sessionId,
+                Authentication authenticationResult = authenticationService.authenticate(sessionId,
                     RequestUtils.getPayloadFromRequest(request, true),
                     RequestUtils.getSignatureFromRequest(request),
                     nonce
                 );
-                if (authentication != null) {
-                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                if (authenticationResult != null) {
+                    SecurityContext context = this.securityContextHolderStrategy.createEmptyContext();
+                    context.setAuthentication(authenticationResult);
+                    this.securityContextHolderStrategy.setContext(context);
+                    this.securityContextRepository.saveContext(context, request, response);
                 }
             }
         } catch (Throwable e) {
-            SecurityContextHolder.clearContext();
+            this.securityContextHolderStrategy.clearContext();
             exceptionRenderer.handleHttpEntityResponse(
                 exceptionTranslator.translate(e),
                 response
@@ -65,6 +78,16 @@ public class SessionResolveFilter extends OncePerRequestFilter implements ApiKey
             return;
         }
         chain.doFilter(request, response);
+    }
+
+    public void setSecurityContextHolderStrategy(SecurityContextHolderStrategy securityContextHolderStrategy) {
+        Assert.notNull(securityContextHolderStrategy, "securityContextHolderStrategy cannot be null");
+        this.securityContextHolderStrategy = securityContextHolderStrategy;
+    }
+
+    public void setSecurityContextRepository(SecurityContextRepository securityContextRepository) {
+        Assert.notNull(securityContextRepository, "securityContextRepository cannot be null");
+        this.securityContextRepository = securityContextRepository;
     }
 
     @Override
