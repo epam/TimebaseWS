@@ -27,11 +27,9 @@ import com.epam.deltix.tbwg.webapp.interceptors.TimebaseLoginInterceptor;
 import com.epam.deltix.tbwg.webapp.model.L2PackageHeader;
 import com.epam.deltix.tbwg.webapp.model.charting.ChartType;
 import com.epam.deltix.tbwg.webapp.model.charting.ChartingFrameDto;
-import com.epam.deltix.tbwg.webapp.services.charting.TimeInterval;
 import com.epam.deltix.tbwg.webapp.services.charting.datasource.MessageSourceFactory;
 import com.epam.deltix.tbwg.webapp.services.charting.datasource.ReactiveMessageSource;
 import com.epam.deltix.tbwg.webapp.services.charting.datasource.ReactiveMessageSourceImpl;
-import com.epam.deltix.tbwg.webapp.services.charting.queries.BookSymbolQueryImpl;
 import com.epam.deltix.tbwg.webapp.services.producers.MessageProducer;
 import com.epam.deltix.tbwg.webapp.services.timebase.TimebaseService;
 import com.epam.deltix.tbwg.webapp.utils.ApiKeyUtils;
@@ -39,15 +37,15 @@ import lombok.SneakyThrows;
 import org.junit.Before;
 import org.junit.jupiter.api.Assertions;
 import org.junit.runner.RunWith;
-import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.boot.test.mock.mockito.SpyBean;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
@@ -63,12 +61,12 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.Scanner;
 
-import static com.epam.deltix.tbwg.webapp.utils.BordersTimeBarChartsUtils.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = Application.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@AutoConfigureTestRestTemplate
 @ActiveProfiles("testCharting")
 @AutoConfigureMockMvc
 public abstract class ChartingBaseTest {
@@ -103,14 +101,11 @@ public abstract class ChartingBaseTest {
     @Autowired
     MessageSourceFactory messageSourceFactory;
 
-    @MockBean
+    @MockitoBean
     TimebaseService timebaseService;
 
-    @SpyBean
+    @MockitoSpyBean
     TimebaseLoginInterceptor loginInterceptor;
-
-    @Mock
-    private BookSymbolQueryImpl bookSymbolQuery;
 
     @Before
     public void before() {
@@ -145,23 +140,9 @@ public abstract class ChartingBaseTest {
 //            })).when(timebaseService).getStreamMetadata(any());
 //        }
 
-        Mockito.when(bookSymbolQuery.getType()).thenReturn(chartType);
-        Mockito.when(bookSymbolQuery.getPointInterval()).thenReturn(pointInterval);
-        if (isDynamicBar(pointInterval)) {
-            Mockito.when(bookSymbolQuery.getInterval())
-                    .thenReturn(new TimeInterval(toBeginOfPeriod(startTime, pointInterval, true),
-                            toEndOfPeriod(endTime, pointInterval, true)));
-        } else {
-            Mockito.when(bookSymbolQuery.getInterval())
-                    .thenReturn(new TimeInterval(startTime.toEpochMilli() - (startTime.toEpochMilli() % pointInterval) + 1,
-                            endTime.toEpochMilli() - (endTime.toEpochMilli() % pointInterval) + pointInterval));
-        }
-        Mockito.when(bookSymbolQuery.getStream()).thenReturn(TEST_STREAM);
-        Mockito.when(bookSymbolQuery.getSymbols()).thenReturn(symbols);
-
         ReactiveMessageSource reactiveMessageSource = new ReactiveMessageSourceImpl(messageProducer, messageProducer.getObservable());
-        Mockito.when(messageSourceFactory.buildSource(timebaseService, any(), any(), anyBoolean(), anyBoolean())).thenReturn(reactiveMessageSource);
-        Mockito.when(messageSourceFactory.buildSource(timebaseService, any(), any(), anySet(), any(), anyBoolean(), anyBoolean())).thenReturn(reactiveMessageSource);
+        Mockito.when(messageSourceFactory.buildSource(eq(timebaseService), any(), any(), anyBoolean(), anyBoolean())).thenReturn(reactiveMessageSource);
+        Mockito.when(messageSourceFactory.buildSource(eq(timebaseService), any(), any(), anySet(), any(), anyBoolean(), anyBoolean())).thenReturn(reactiveMessageSource);
     }
 
     public long runTestFullResponseCheck(long pointInterval, Instant startTime, Instant endTime, String resultFilename,
@@ -182,7 +163,7 @@ public abstract class ChartingBaseTest {
                                          MessageType messageType, ChartType chartType, MessageProducer messageProducer,
                                          String[] symbols) {
         setUp(pointInterval, startTime, endTime, messageType, chartType, messageProducer, symbols);
-        UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl("http://localhost:" + port + "/api/v0/charting/dx/" + TEST_STREAM)
+        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString("http://localhost:" + port + "/api/v0/charting/dx/" + TEST_STREAM)
                 .queryParam("startTime", startTime)
                 .queryParam("endTime", endTime)
                 .queryParam("pointInterval", pointInterval)
@@ -217,12 +198,19 @@ public abstract class ChartingBaseTest {
 
     public long runTestCheckCountOfPoints(long pointInterval, Instant startTime, Instant endTime, MessageType messageType,
                                           ChartType chartType, long countOfPoints, MessageProducer messageProducer, boolean logTime) {
-        setUp(pointInterval, startTime, endTime, messageType, chartType, messageProducer, new String[]{TEST_SYMBOL});
-        UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl("http://localhost:" + port + "/api/v0/charting/dx/" + TEST_STREAM)
+        return runTestCheckCountOfPoints(pointInterval, startTime, endTime, messageType, chartType, countOfPoints,
+                messageProducer, logTime, TEST_SYMBOL);
+    }
+
+    public long runTestCheckCountOfPoints(long pointInterval, Instant startTime, Instant endTime, MessageType messageType,
+                                          ChartType chartType, long countOfPoints, MessageProducer messageProducer, boolean logTime,
+                                          String symbol) {
+        setUp(pointInterval, startTime, endTime, messageType, chartType, messageProducer, new String[]{symbol});
+        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString("http://localhost:" + port + "/api/v0/charting/dx/" + TEST_STREAM)
                 .queryParam("startTime", startTime)
                 .queryParam("endTime", endTime)
                 .queryParam("pointInterval", pointInterval)
-                .queryParam("symbols", TEST_SYMBOL)
+                .queryParam("symbols", symbol)
                 .queryParam("type", chartType)
                 .queryParam("correlationId", System.currentTimeMillis());
 
@@ -239,13 +227,13 @@ public abstract class ChartingBaseTest {
         Assertions.assertNotNull(result);
         Assertions.assertEquals(1, result.length, "Result should have only one ChartingFrameDef");
         if (chartType == ChartType.BARS) {
-            Assertions.assertEquals(countOfPoints, result[0].getLines().get(TEST_SYMBOL + "_BARS").getPoints().size(),
+            Assertions.assertEquals(countOfPoints, result[0].getLines().get(symbol + "_BARS").getPoints().size(),
                     "Count of points are different startTime = " + startTime + " endTime = " + endTime);
         } else if (chartType == ChartType.PRICE_LEVELS) {
-            Assertions.assertEquals(countOfPoints, result[0].getLines().get(TEST_SYMBOL + "_TRADES").getPoints().size(),
+            Assertions.assertEquals(countOfPoints, result[0].getLines().get(symbol + "_TRADES").getPoints().size(),
                     "Count of points are different startTime = " + startTime + " endTime = " + endTime);
         } else if (chartType == ChartType.TRADES_BBO) {
-            Assertions.assertEquals(countOfPoints, result[0].getLines().get(TEST_SYMBOL + "_BBO").getPoints().size(),
+            Assertions.assertEquals(countOfPoints, result[0].getLines().get(symbol + "_BBO").getPoints().size(),
                     "Count of points are different startTime = " + startTime + " endTime = " + endTime);
         }
         return endTimestamp - startTimestamp;

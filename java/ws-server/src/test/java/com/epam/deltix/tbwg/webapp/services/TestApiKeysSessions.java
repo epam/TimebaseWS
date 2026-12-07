@@ -16,29 +16,24 @@
  */
 package com.epam.deltix.tbwg.webapp.services;
 
-import com.epam.deltix.tbwg.webapp.Application;
-import com.epam.deltix.tbwg.webapp.model.ws.system.StreamStatesMessageWrapper;
-import com.epam.deltix.tbwg.webapp.utils.*;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.epam.deltix.gflog.api.Log;
 import com.epam.deltix.gflog.api.LogFactory;
 import com.epam.deltix.qsrv.hf.tickdb.pub.DXTickDB;
 import com.epam.deltix.spring.apikeys.ApiKeysAuthenticationService;
 import com.epam.deltix.spring.apikeys.utils.HmacUtils;
+import com.epam.deltix.tbwg.webapp.Application;
 import com.epam.deltix.tbwg.webapp.config.WebSocketConfig;
-import com.epam.deltix.tbwg.webapp.model.ws.InstantTypeAdapter;
-import com.epam.deltix.tbwg.webapp.model.ws.SubscribeMessage;
-import org.apache.commons.io.FileUtils;
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.Ignore;
-import org.junit.Test;
+import com.epam.deltix.tbwg.webapp.model.ws.system.StreamStatesMessageWrapper;
+import com.epam.deltix.tbwg.webapp.services.timebase.TimebaseService;
+import com.epam.deltix.tbwg.webapp.utils.*;
+import org.junit.*;
+import org.junit.experimental.categories.Category;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -47,33 +42,35 @@ import org.springframework.messaging.simp.stomp.StompCommand;
 import org.springframework.messaging.simp.stomp.StompHeaders;
 import org.springframework.messaging.simp.stomp.StompSession;
 import org.springframework.messaging.simp.stomp.StompSessionHandler;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.web.socket.WebSocketHttpHeaders;
 import org.springframework.web.socket.messaging.WebSocketStompClient;
+import org.testcontainers.junit.jupiter.Testcontainers;
 
 import javax.annotation.Nonnull;
 import java.lang.reflect.Type;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Instant;
 import java.util.Arrays;
 import java.util.Base64;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
+import java.util.UUID;
+import java.util.concurrent.*;
 
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
 import static org.junit.Assert.*;
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = Application.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@ActiveProfiles("testApiKeysSessions")
-@Ignore
+@AutoConfigureTestRestTemplate
+@ActiveProfiles({"testApiKeysSessions", "withTb", "timebaseExternal"})
+@Testcontainers
+@DirtiesContext(classMode= DirtiesContext.ClassMode.AFTER_CLASS)
+@Category(RequiresTimebase.class)
 public class TestApiKeysSessions {
 
     private static final Log LOGGER = LogFactory.getLog(TestApiKeysSessions.class);
+    public static final String STREAM_KEY = UUID.randomUUID().toString();
 
     private static final String SESSION_API_KEY = "TEST_SESSION_API_KEY";
     private static final String SESSION_PRIVATE_KEY = "MIICdgIBADANBgkqhkiG9w0BAQEFAASCAmAwggJcAgEAAoGBAOr9j+QRqD28+V8+7Z3MVR649Nlf3iDzm/8vdPFG9ceZHUhC2M5I8K1jg2bN4tvesvB/Qnb5fwd4LcW9rqhFWXmGitrvtw5OYu5OYRl7qhXGMW91GxCp9xSUCqKNWKI8yWcNBn8ewLpLtYtnIzBq11sGwW2dtP19vebhUN5qRRVDAgMBAAECgYAwP3+bxERW6MYK2FDRZXLUrAUZ3KUu/tW4v3WzVG6CXN22SINbV36TGyuPoBZELqVu27I522BJmFNNlnSV+Cc2d7+Je/LnyH853DNQu3QqlsBLzUEWt0KqCLjKF1BdVxALD0ddGka3RIAsjTJnxDVLVagfqxVOXcg/pxtrFvkMgQJBAPg1+J+dD71EocoNaSd0rsGtMEHSSiT2Dyfi9JJHHCooZ8pEJs6WtCH0Qc0xA4NQ/+EV7Zqg74J9fSrkPXxI0/8CQQDyXWI/H7T9WeqWVxh0/ZUUI2Y1x1SD6Y7LYNprzT/raUBqSPVaIv5W+A8057s80AeIiLJ7OLUJvKggcvqul269AkBiLObUK0mIcVcVFkzbYFmnHZuSzVyqVfEUs75NBXdsbWLwLBi1agKB050bTiG3lRhArW231aQmlwAlMPXo7N19AkBU7nCdWkkcd0QDxyWk6bAyTG1m7yEo0NHfZ2NjX5vErS+Lj2GbYqPqaic6DPLKTsQ1DmItWCPo85mfNWuvfxWpAkEAxX3/9QJQefjsfZvk77tLZZRM8aUI/O2YnT5ex1oufzeXmdVZpZ3f427pnosRAHZwFPvL3g8oh1iK8ynAm11EMA==";
@@ -83,7 +80,6 @@ public class TestApiKeysSessions {
 
     private static final ExecutorService executor = Executors.newSingleThreadExecutor();
 
-    private static DXTickDB db;
     private static Path testDirectory;
     private static Future<?> future;
     private static final int messagesNumber = 20;
@@ -96,27 +92,21 @@ public class TestApiKeysSessions {
 
     @Autowired
     private TestRestTemplate restTemplate;
+    @Autowired
+    private TimebaseService timebaseService;
+    private DXTickDB db;
 
-    @BeforeClass
-    public static void beforeClass() throws Throwable {
-        SubscribeMessage message = new SubscribeMessage();
-        message.symbols.subscribeToAll = true;
-        Gson gson = new GsonBuilder().registerTypeAdapter(Instant.class, new InstantTypeAdapter()).create();
-        subscribeMessage = gson.toJson(message);
-
-        testDirectory = Files.createTempDirectory("test_api_keys");
-        future = TimeBaseTestUtils.startTimeBase(testDirectory, executor);
-        db = TimeBaseTestUtils.waitTillTimebaseIsUp(TIMEOUT);
-        StreamGenerator.loadBars(messagesNumber, "test", db);
+    @Before
+    public void beforeTest() throws Exception {
+        db = timebaseService.getConnection();
+        StreamGenerator.loadBars(messagesNumber, STREAM_KEY, db);
     }
 
-    @AfterClass
-    public static void afterClass() {
-        db.getStream("test").delete();
+    @After
+    public void afterTest() {
+        db.getStream(STREAM_KEY).delete();
         db.close();
-        future.cancel(true);
-        executor.shutdownNow();
-        FileUtils.deleteQuietly(testDirectory.toFile());
+        db = null;
     }
 
     @Test
@@ -141,7 +131,7 @@ public class TestApiKeysSessions {
     public void testRestAPI2() {
         SessionLoginUtils.SessionDto session = SessionLoginUtils.login(restTemplate.getRestTemplate(), SESSION_API_KEY, SESSION_PRIVATE_KEY);
         ResponseEntity<String> streams = ApiKeyUtils.signedRest(restTemplate.getRestTemplate(),
-            HttpMethod.GET, "/api/v0/test/select?symbols=TEST&offset=5&rows=2", "1", String.class, session
+            HttpMethod.GET, String.format("/api/v0/%s/select?symbols=TEST&offset=5&rows=2", STREAM_KEY), "1", String.class, session
         );
         print(streams);
         assertEquals(HttpStatus.OK, streams.getStatusCode());
@@ -150,7 +140,7 @@ public class TestApiKeysSessions {
 
     @Test
     public void testRestAPI2WithBody() {
-        String body = "{\"streams\":[\"test\"]}";
+        String body = String.format("{\"streams\":[\"%s\"]}", STREAM_KEY);
         SessionLoginUtils.SessionDto session = SessionLoginUtils.login(restTemplate.getRestTemplate(), SESSION_API_KEY, SESSION_PRIVATE_KEY);
         ResponseEntity<String> streams = ApiKeyUtils.signedRest(restTemplate.getRestTemplate(),
             HttpMethod.POST, "/api/v0/select", body, "1",
@@ -237,21 +227,14 @@ public class TestApiKeysSessions {
         assertEquals(HttpStatus.BAD_REQUEST, streams.getStatusCode());
     }
 
-    @Test
-    public void testWebSocketBaseline() {
-        try {
-            StompTestUtils.createWebSocketClient(new MappingJackson2MessageConverter()).connect(
+    @Test(expected = ExecutionException.class)
+    public void testWebSocketBaseline() throws ExecutionException, InterruptedException, TimeoutException {
+        StompTestUtils.createWebSocketClient(new MappingJackson2MessageConverter()).connectAsync(
                 String.format("ws://localhost:%d/stomp/v0", port),
                 new WebSocketHttpHeaders(),
                 new StompHeaders(),
                 new SimpleSessionHandler()
-            ).get(TIMEOUT, MILLISECONDS);
-
-            assertFalse(false);
-        } catch (Throwable t) {
-            // OK
-            t.printStackTrace();
-        }
+        ).get(TIMEOUT, MILLISECONDS);
     }
 
     @Test
@@ -277,7 +260,7 @@ public class TestApiKeysSessions {
         headers.put(ApiKeysAuthenticationService.NONCE_HEADER, Arrays.asList(nonce));
 
         GLOBAL_WS_LATCH = new CountDownLatch(1);
-        stompClient.connect(
+        stompClient.connectAsync(
             String.format("ws://localhost:%d/stomp/v0", port),
             new WebSocketHttpHeaders(),
             headers,

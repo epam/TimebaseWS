@@ -17,10 +17,13 @@
 package com.epam.deltix.tbwg.webapp.utils;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.Locale;
 
 /**
  * Formats date in GMT, not thread-safe.
@@ -33,8 +36,9 @@ public class DateFormatter {
     public static final long NONO_IN_MS = 1_000_000L;
 
     private final DateTimeFormatter formatter;
+    private final DateTimeFormatter parseFormatter;
     private final ZoneId zoneId;
-    private final boolean isNsFormate;
+    private final boolean nanoFraction;
 
     public DateFormatter() {
         this(DATETIME_MILLIS_FORMAT_STR, UTC_TIME_ZONE);
@@ -42,14 +46,14 @@ public class DateFormatter {
 
     public DateFormatter(String format) {
         this(format, UTC_TIME_ZONE);
-
     }
 
     public DateFormatter(String format, String timeZone) {
         format = format == null ? DATETIME_MILLIS_FORMAT_STR : format;
         zoneId = ZoneId.of(timeZone == null ? UTC_TIME_ZONE : timeZone);
-        formatter = DateTimeFormatter.ofPattern(format).withZone(zoneId);
-        isNsFormate = CsvImportUtil.isNsFormat(format);
+        nanoFraction = CsvImportUtil.isNsFormat(format);
+        parseFormatter = DateTimeFormatter.ofPattern(format, Locale.US);
+        formatter = parseFormatter.withZone(zoneId);
     }
 
     public void toDateString(long timestamp, StringBuilder sb) {
@@ -83,16 +87,17 @@ public class DateFormatter {
     }
 
     public long toConvertedLong(String value, boolean nanoResult) {
-        if (isNsFormate) {
-            long nanoTime = fromNanoDateString(value);
-            return nanoResult ? nanoTime : nanoTime / NONO_IN_MS;
-        }
-        long msTime = fromDateString(value);
-        return nanoResult ? msTime  * NONO_IN_MS : msTime;
+        long nanoTime = fromNanoDateString(value);
+        return nanoResult ? nanoTime : nanoTime / NONO_IN_MS;
     }
 
     private ZonedDateTime fromString(String value) {
-        LocalDateTime localDateTime = LocalDateTime.parse(value, formatter);
-        return localDateTime.atZone(zoneId);
+        try {
+            LocalDateTime localDateTime = LocalDateTime.parse(value, formatter);
+            return localDateTime.atZone(zoneId);
+        } catch (DateTimeParseException e) {
+            LocalDate localDate = LocalDate.parse(value, parseFormatter);
+            return localDate.atStartOfDay(zoneId);
+        }
     }
 }

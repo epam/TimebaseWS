@@ -59,8 +59,50 @@ jobs:
           vuln-type: 'os,library'
           severity: 'CRITICAL,HIGH,MEDIUM'
       - name: Upload test results
-        if: ${{ failure() }}
+        if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          path: build/reports/junit
           name: Test Report
+          path: |
+            **/build/reports/tests/test/
+            **/build/test-results/test/
+          if-no-files-found: warn
+
+  test-with-timebase:
+    name: Tests with TimeBase (Java 17)
+    runs-on: ubuntu-latest
+    services:
+      timebase:
+        image: finos/timebase-ce-server:6.2
+        ports:
+          - 8011:8011
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '16.13.0'
+          cache: 'yarn'
+          cache-dependency-path: 'web/frontend/yarn.lock'
+      - name: Setup java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'gradle'
+      - name: Wait for TimeBase
+        run: timeout 120 bash -c 'until (echo > /dev/tcp/localhost/8011) 2>/dev/null; do sleep 2; done'
+      - name: Run tests that require TimeBase
+        run: ./gradlew :java:timebase-ws-server:testWithTimebase
+      - name: Upload test results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Test Report (TimeBase)
+          path: |
+            java/ws-server/build/reports/tests/testWithTimebase/
+            java/ws-server/build/test-results/testWithTimebase/
+          if-no-files-found: warn

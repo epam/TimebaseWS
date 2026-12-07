@@ -2,7 +2,7 @@
   {
     "name": "testStream[testSymbol]",
     "lines": {
-      "BARS": {
+      "testSymbol_BARS": {
         "aggregationSizeMs": 12960000000,
         "newWindowSizeMs": 0,
         "points": [
@@ -12,7 +12,7 @@
             "close": "975.078105510658",
             "low": "950.729009687408",
             "high": "978.659600211787",
-            "volume": "0",
+            "volume": "0.0",
             "exchange":"null"
           },
           {
@@ -21,7 +21,7 @@
             "close": "972.2244860706025",
             "low": "963.375516414163",
             "high": "990.256478229862",
-            "volume": "0",
+            "volume": "0.0",
             "exchange":"null"
           },
           {
@@ -30,7 +30,7 @@
             "close": "973.181878713164",
             "low": "968.5319917884965",
             "high": "983.3080190087775",
-            "volume": "0",
+            "volume": "0.0",
             "exchange":"null"
           }
         ]

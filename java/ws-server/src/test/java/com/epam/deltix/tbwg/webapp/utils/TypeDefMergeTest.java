@@ -31,8 +31,8 @@ public class TypeDefMergeTest {
         TypeDef merge = schemaMerger.mergeTypes(t1, t2);
         assertEquals(2, merge.getFields().length);
         List<FieldDef> mergedFields = Arrays.stream(merge.getFields()).collect(Collectors.toList());
-        assertTrue(mergedFields.contains(f1));
-        assertTrue(mergedFields.contains(f2));
+        assertTrue(mergedFields.stream().anyMatch(f -> sameField(f1, f)));
+        assertTrue(mergedFields.stream().anyMatch(f -> sameField(f2, f)));
 
     }
 
@@ -44,8 +44,8 @@ public class TypeDefMergeTest {
         TypeDef t2 = new TypeDef("t1", "t1", new FieldDef[]{f2});
         TypeDef merge = schemaMerger.mergeTypes(t1, t2);
         assertEquals(1, merge.getFields().length);
-        assertEquals(f1, merge.getFields()[0]);
-        assertNotEquals(f2, merge.getFields()[0]);
+        assertTrue(sameField(f1, merge.getFields()[0]));
+        assertFalse(sameField(f2, merge.getFields()[0]));
     }
 
     @Test
@@ -53,7 +53,7 @@ public class TypeDefMergeTest {
         FieldDef f1 = mkField("f1", NON_NULLABLE_FLOAT_DATA_TYPE);
         FieldDef f2 = mkField("f1", NULLABLE_INTEGER_DATA_TYPE);
         FieldDef merge = schemaMerger.mergeField(f1, f2);
-        assertEquals(mkField("f1", NULLABLE_FLOAT_DATA_TYPE), merge);
+        assertTrue(sameField(mkField("f1", NULLABLE_FLOAT_DATA_TYPE), merge));
     }
 
     @Test
@@ -61,7 +61,7 @@ public class TypeDefMergeTest {
         FieldDef f1 = mkField("f1", NON_NULLABLE_FLOAT_DATA_TYPE);
         FieldDef f2 = mkField("f1", NON_NULLABLE_BOOLEAN_DATA_TYPE);
         FieldDef merge = schemaMerger.mergeField(f1, f2);
-        assertEquals(mkField("f1", NON_NULLABLE_VARCHAR_DATA_TYPE), merge);
+        assertTrue(sameField(mkField("f1", NON_NULLABLE_VARCHAR_DATA_TYPE), merge));
     }
 
 
@@ -81,7 +81,7 @@ public class TypeDefMergeTest {
         DataTypeDef dt1 = mkArrDataType(NULLABLE_INTEGER_DATA_TYPE);
         DataTypeDef dt2 = mkArrDataType(NON_NULLABLE_FLOAT_DATA_TYPE);
         DataTypeDef merge = schemaMerger.mergeDataTypes(dt1, dt2);
-        assertEquals(mkArrDataType(NULLABLE_FLOAT_DATA_TYPE), merge);
+        assertTrue(sameType(mkArrDataType(NULLABLE_FLOAT_DATA_TYPE), merge));
     }
 
     @Test
@@ -89,7 +89,7 @@ public class TypeDefMergeTest {
         DataTypeDef dt1 = mkArrDataType(mkClassDataType("t1"));
         DataTypeDef dt2 = mkArrDataType(mkArrDataType(mkClassDataType("t1")));
         DataTypeDef merge = schemaMerger.mergeDataTypes(dt1, dt2);
-        assertEquals(mkArrDataType(NON_NULLABLE_VARCHAR_DATA_TYPE), merge);
+        assertTrue(sameType(mkArrDataType(NON_NULLABLE_VARCHAR_DATA_TYPE), merge));
     }
 
 
@@ -103,6 +103,30 @@ public class TypeDefMergeTest {
         DataTypeDef dt = new DataTypeDef("ARRAY", null, false);
         dt.setElementType(elementType);
         return dt;
+    }
+
+    // FieldDef/DataTypeDef come from the TimeBase library and do not implement equals(), compare structurally
+    private static boolean sameType(DataTypeDef a, DataTypeDef b) {
+        if (a == null || b == null) {
+            return a == b;
+        }
+        return Objects.equals(a.getName(), b.getName())
+                && Objects.equals(a.getEncoding(), b.getEncoding())
+                && a.isNullable() == b.isNullable()
+                && Objects.equals(a.getTypes(), b.getTypes())
+                && sameType(a.getElementType(), b.getElementType());
+    }
+
+    private static boolean sameField(FieldDef a, FieldDef b) {
+        return Objects.equals(a.getName(), b.getName())
+                && Objects.equals(a.getTitle(), b.getTitle())
+                && Objects.equals(a.getDescription(), b.getDescription())
+                && a.isHidden() == b.isHidden()
+                && a.isStatic() == b.isStatic()
+                && a.isPrimaryKey() == b.isPrimaryKey()
+                && Objects.equals(a.getValue(), b.getValue())
+                && Objects.equals(a.getRelativeTo(), b.getRelativeTo())
+                && sameType(a.getType(), b.getType());
     }
 
     public static FieldDef mkField(String name, DataTypeDef type) {

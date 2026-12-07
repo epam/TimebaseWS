@@ -195,7 +195,7 @@ public class ChartingLoadTest extends ChartingBaseTest {
                     "deltix.qsrv.hf.plugins.data.bitfinex.types.BitfinexPackageHeader");
             list.add(
                     runTestCheckCountOfPoints(MINUTE_MILLIS, startTime, endTime, PACKAGE_HEADER, ChartType.BARS,
-                            60, messageProducer, false)
+                            60, messageProducer, false, "BTC/USD")
             );
         }
         value[0][0] = makeValue(list, countOfTests);
@@ -207,7 +207,7 @@ public class ChartingLoadTest extends ChartingBaseTest {
                     "deltix.qsrv.hf.plugins.data.bitfinex.types.BitfinexPackageHeader");
             list.add(
                     runTestCheckCountOfPoints(15 * MINUTE_MILLIS, startTime, endTime, PACKAGE_HEADER, ChartType.BARS,
-                            4, messageProducer, false)
+                            4, messageProducer, false, "BTC/USD")
             );
         }
         value[1][0] = makeValue(list, countOfTests);
@@ -219,7 +219,7 @@ public class ChartingLoadTest extends ChartingBaseTest {
                     "deltix.qsrv.hf.plugins.data.bitfinex.types.BitfinexPackageHeader");
             list.add(
                     runTestCheckCountOfPoints(MINUTE_MILLIS, startTime, endTime, PACKAGE_HEADER, ChartType.PRICE_LEVELS,
-                            57, messageProducer, false)
+                            57, messageProducer, false, "BTC/USD")
             );
         }
         value[2][0] = makeValue(list, countOfTests);
@@ -231,7 +231,7 @@ public class ChartingLoadTest extends ChartingBaseTest {
                     "deltix.qsrv.hf.plugins.data.bitfinex.types.BitfinexPackageHeader");
             list.add(
                     runTestCheckCountOfPoints(MINUTE_MILLIS, startTime, endTime, PACKAGE_HEADER, ChartType.TRADES_BBO,
-                            60, messageProducer, false)
+                            60, messageProducer, false, "BTC/USD")
             );
         }
         value[3][0] = makeValue(list, countOfTests);

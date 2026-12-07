@@ -2,44 +2,44 @@
   {
     "name": "testStream[BTC/USD]",
     "lines": {
-      "BARS": {
+      "BTC/USD_BARS": {
         "aggregationSizeMs": 900000,
         "newWindowSizeMs": 0,
         "points": [
           {
             "time": 1641816900000,
             "open": "41569.5",
-            "close": "41403",
+            "close": "41403.0",
             "low": "41389.5",
             "high": "41608.5",
-            "volume": "0",
+            "volume": "65.10769416",
             "exchange":"null"
           },
           {
             "time": 1641817800000,
-            "open": "41403",
+            "open": "41403.0",
             "close": "41470.5",
             "low": "41323.5",
             "high": "41512.5",
-            "volume": "0",
+            "volume": "67.8487079",
             "exchange":"null"
           },
           {
             "time": 1641818700000,
             "open": "41470.5",
-            "close": "41259",
+            "close": "41259.0",
             "low": "41256.5",
             "high": "41500.5",
-            "volume": "0",
+            "volume": "76.99948083",
             "exchange":"null"
           },
           {
             "time": 1641819600000,
-            "open": "41259",
+            "open": "41259.0",
             "close": "40973.5",
-            "low": "40956",
+            "low": "40956.0",
             "high": "41308.5",
-            "volume": "0",
+            "volume": "140.63745618",
             "exchange":"null"
           }
         ]

@@ -20,7 +20,7 @@ import com.epam.deltix.gflog.api.Log;
 import com.epam.deltix.gflog.api.LogFactory;
 import org.springframework.messaging.converter.MappingJackson2MessageConverter;
 import org.springframework.messaging.simp.stomp.*;
-import org.springframework.util.concurrent.ListenableFuture;
+import java.util.concurrent.CompletableFuture;
 import org.springframework.web.socket.client.WebSocketClient;
 import org.springframework.web.socket.client.standard.StandardWebSocketClient;
 import org.springframework.web.socket.messaging.WebSocketStompClient;
@@ -75,7 +75,7 @@ public class SpringClient {
         //stompClient.setMessageConverter(new MappingJackson2MessageConverter());
 
         StompSessionHandler sessionHandler = new MyStompSessionHandler();
-        ListenableFuture<StompSession> connect = stompClient.connect("ws://localhost:8099/ws/v0/L3/select", sessionHandler);
+        CompletableFuture<StompSession> connect = stompClient.connectAsync("ws://localhost:8099/ws/v0/L3/select", sessionHandler);
         StompSession session = connect.get();
         session.subscribe(new StompHeaders(), new MyStompFrameHandler());
 

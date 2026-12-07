@@ -68,7 +68,7 @@ public class WSTest {
         // todo: request token by user and password
         headers.add("Authorization", "bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NzA4NDQ3NTYsInVzZXJfbmFtZSI6ImFkbWluIiwiYXV0aG9yaXRpZXMiOlsiVEJfQUxMT1dfUkVBRCIsIlRCX0FMTE9XX1dSSVRFIl0sImp0aSI6InlST2pra0ZxRDVFbFRPRW9yY1oxQ0pKYmV5ayIsImNsaWVudF9pZCI6IndlYiIsInNjb3BlIjpbInRydXN0Il19.LT-qG_Ph9s8XmW7zgAXqRF1ufJkaYUrMACucejFByxLe_5ZQq7M9pbqopUpJ1ELTzy-0oXPG_CA-8uBUVD6VoNOFn0coDxBedO0qrkGL0oy7ozQVwYk4P7sgkvNUOoUAgPgvb9L0yF-QDLiDV3pjNeWC75zZ758jns_5HfsmZy4yd6DPjaFQYnb5m7fMxxJiJWdT-8NQzLImVWxks9Rx45g4V-rCaXoT1bZ4LS1ZIyCBD5RsAWkYwmsY4KviJuvLdjcG0eH0IfuYyDLDusyxO9xauowSYRAxNuNBQ0Dymlya9GXlc_X8yNITA8panxh1ZKJWUb7N7VsBjBfgPf_BnQ");
         for (int i = 0; i < clients; i++) {
-            client.doHandshake(
+            client.execute(
                 new Handler(stats, latch),
                 headers,
                 URI.create(url)

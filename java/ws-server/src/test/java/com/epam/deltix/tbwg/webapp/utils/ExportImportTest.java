@@ -25,6 +25,8 @@ import lombok.SneakyThrows;
 import org.apache.commons.io.IOUtils;
 import org.jetbrains.annotations.NotNull;
 import org.junit.BeforeClass;
+import org.junit.Ignore;
+import org.junit.experimental.categories.Category;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,13 +45,14 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.zip.ZipInputStream;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.Assert.*;
 
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = Application.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@ActiveProfiles({"testFlowchart", "withTb", "timebaseExternal"})
+@ActiveProfiles({"testTextImport", "withTb", "timebaseExternal"})
 @Testcontainers
+@Category(RequiresTimebase.class)
 public class ExportImportTest {
 
     public static final String SOURCE_STREAM_KEY = UUID.randomUUID().toString();
@@ -114,6 +117,7 @@ public class ExportImportTest {
 
     @SneakyThrows
     @Test
+//    @Ignore // todo fix RawMessageHelper
     public void csvExportImport() {
         MessageReader2 reader = createReader(GZ_IMPORT_FILE_NAME);
         RecordClassDescriptor[] streamTypes = reader.getTypes();
@@ -133,6 +137,7 @@ public class ExportImportTest {
                 TickCursor sourceCursor = sourceStream.select(Long.MIN_VALUE, selectionOptions);
                 StringBuilder ssb = new StringBuilder();
                 StringBuilder tsb = new StringBuilder();
+                int count = 0;
                 while (true) {
                     if (targetCursor.next()) {
                         if (sourceCursor.next()) {
@@ -143,13 +148,15 @@ public class ExportImportTest {
                             printer.append(targetMessage, tsb);
                             printer.append(sourceMessage, ssb);
                             assertEquals(ssb.toString(), tsb.toString());
-                        } else assert false : "sourceStream ended before targetStream";
+                            count++;
+                        } else fail("sourceStream ended before targetStream");
                     } else if (sourceCursor.next()) {
-                        assert false : "targetStream ended before sourceStream";
+                        fail("targetStream ended before sourceStream");
                     } else {
                         break;
                     }
                 }
+                assertTrue("No messages were compared", count > 0);
             } finally {
                 unzipFile.delete();
             }
@@ -182,12 +189,16 @@ public class ExportImportTest {
                      ',', true, expected.getName());) {
             targetSource.readHeaders();
             source.readHeaders();
+            int count = 0;
             while (source.nextLine()) {
-                targetSource.nextLine();
+                assertTrue("Exported file ended before expected at line " + count, targetSource.nextLine());
                 String targetLine = targetSource.getLine();
                 String sourceLine = source.getLine();
                 assertEquals(sourceLine, targetLine);
+                count++;
             }
+            assertTrue("No lines were compared", count > 0);
+            assertFalse("Exported file has extra lines", targetSource.nextLine());
         } finally {
             reader.close();
             targetStream.delete();
@@ -222,10 +233,13 @@ public class ExportImportTest {
 
         CsvMessageSource source = new CsvMessageSource(unzipFile, settings, streamTypes);
 
-        TickLoader targetLoader = targetStream.createLoader(loadingOptions);
-        while (source.next()) {
-            targetLoader.send(source.getMessage());
+        try (TickLoader targetLoader = targetStream.createLoader(loadingOptions)) {
+            while (source.next()) {
+                targetLoader.send(source.getMessage());
+            }
         }
+        assertTrue("No messages were imported", source.getMessagesProcessed() > 0);
+        assertEquals("Skipped messages: " + source.getSkipMessagesReport(), 0, source.getSkipMessagesCount());
     }
 
     @NotNull
@@ -252,8 +266,8 @@ public class ExportImportTest {
         long startTime = request.getStartTime(0);
         long endTime = request.getEndTime();
 
-        String[] types = new String[]{"deltix.qsrv.test.messages.AllSimpleTypesMessage",
-                "deltix.qsrv.test.messages.AllTypesMessage"
+        String[] types = new String[]{"com.epam.deltix.qsrv.test.messages.AllSimpleTypesMessage",
+                "com.epam.deltix.qsrv.test.messages.AllTypesMessage"
         };
         StreamsExportSourceFactory streamsExportSourceFactory =
                 new StreamsExportSourceFactory(timebaseService, 0, selectionOptions, new TickStream[]{sourceStream}, types, null);
@@ -273,9 +287,10 @@ public class ExportImportTest {
     }
 
     private static void loadStreamFromQsmsg(MessageReader2 reader, DXTickStream sourceStream) {
-        TickLoader loader = sourceStream.createLoader(loadingOptions);
-        while (reader.next()) {
-            loader.send(reader.getMessage());
+        try (TickLoader loader = sourceStream.createLoader(loadingOptions)) {
+            while (reader.next()) {
+                loader.send(reader.getMessage());
+            }
         }
     }
 

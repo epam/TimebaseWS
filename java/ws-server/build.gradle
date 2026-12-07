@@ -48,6 +48,7 @@ dependencies {
     implementation 'org.modelmapper:modelmapper'
 
     implementation 'org.hdrhistogram:HdrHistogram'
+    runtimeOnly 'com.azure:azure-core-http-okhttp'
 
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation 'io.micrometer:micrometer-registry-prometheus'
@@ -57,22 +58,17 @@ dependencies {
     implementation 'com.google.guava:guava'
     implementation 'commons-io:commons-io'
 
-    implementation 'org.asynchttpclient:async-http-client'
-
     implementation "org.springframework.boot:spring-boot-starter"
-    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springframework.boot:spring-boot-starter-restclient'
     implementation 'org.springframework.boot:spring-boot-starter-websocket'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
 
-    implementation 'org.springframework.security:spring-security-core',
-            'org.springframework.security:spring-security-config',
-            'org.springframework.security:spring-security-web',
-            'org.springframework.security:spring-security-messaging',
-            'org.springframework.security:spring-security-oauth2-client',
-            'org.springframework.security:spring-security-oauth2-resource-server',
-            'org.springframework.security:spring-security-oauth2-jose'
-
-    implementation 'org.springframework.security:spring-security-oauth2-authorization-server'
+    implementation 'org.springframework.boot:spring-boot-starter-security',
+            'org.springframework.boot:spring-boot-starter-security-oauth2-client',
+            'org.springframework.boot:spring-boot-starter-security-oauth2-resource-server',
+            'org.springframework.boot:spring-boot-starter-security-oauth2-authorization-server',
+            'org.springframework.security:spring-security-messaging'
 
 //    implementation 'com.intellij:annotations:12.0'
 
@@ -91,6 +87,9 @@ dependencies {
 
     testImplementation "junit:junit",
             'org.springframework.boot:spring-boot-starter-test',
+            'org.springframework.boot:spring-boot-resttestclient',
+            'org.springframework.boot:spring-boot-starter-webmvc-test',
+            'com.fasterxml.jackson.datatype:jackson-datatype-jsr310',
             'org.junit.jupiter:junit-jupiter-api',
             'commons-io:commons-io'
 
@@ -133,6 +132,10 @@ licenseReport {
             'com.fasterxml.jackson:jackson-bom',
             'jakarta.annotation:jakarta.annotation-api', // DUAL license
             'com.sun.activation:jakarta.activation', // DUAL license
+            'com.sun.istack:istack-commons-runtime', // DUAL license (EDL 1.0 / EPL 2.0 / GPL2+CE)
+            'jakarta.xml.bind:jakarta.xml.bind-api', // DUAL license (EDL 1.0 / EPL 2.0 / GPL2+CE)
+            'org.glassfish.jaxb:jaxb-runtime',       // DUAL license (EDL 1.0 / EPL 2.0 / GPL2+CE)
+            'org.glassfish.jaxb:txw2',               // DUAL license (EDL 1.0 / EPL 2.0 / GPL2+CE)
             'ch.qos.logback:logback-classic', // excluded from runtime, replaced by gflog
             'ch.qos.logback:logback-core'     // excluded from runtime, replaced by gflog
     ]
@@ -175,8 +178,30 @@ jar {
     enabled = false
 }
 
+def requiresTimebaseCategory = 'com.epam.deltix.tbwg.webapp.utils.RequiresTimebase'
+
 test {
-    enabled = false
+    jvmArgs += defaultJvmArgs
+
+    // Tests annotated with @Category(RequiresTimebase.class) need an external TimeBase server,
+    // they are run by the separate 'testWithTimebase' task.
+    useJUnit {
+        excludeCategories requiresTimebaseCategory
+    }
+}
+
+task testWithTimebase(type: Test) {
+    group = 'verification'
+    description = 'Runs only tests annotated with @Category(RequiresTimebase.class). Requires TimeBase server at dxtick://localhost:8011 (see application-testApiKeys.yaml).'
+
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    jvmArgs += defaultJvmArgs
+
+    useJUnit {
+        includeCategories requiresTimebaseCategory
+    }
+    shouldRunAfter test
 }
 
 artifacts {

@@ -10,18 +10,22 @@ import com.epam.deltix.tbwg.webapp.model.input.QueryRequest;
 import com.epam.deltix.tbwg.webapp.services.timebase.TimebaseService;
 import com.epam.deltix.tbwg.webapp.utils.StreamGenerator;
 import com.epam.deltix.tbwg.webapp.utils.TokenUtils;
+import com.epam.deltix.tbwg.webapp.utils.RequiresTimebase;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
+import org.junit.experimental.categories.Category;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.http.*;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit4.SpringRunner;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -31,8 +35,11 @@ import java.util.UUID;
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = Application.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@AutoConfigureTestRestTemplate
 @ActiveProfiles({"testApiKeys", "withTb", "timebaseExternal"})
 @Testcontainers
+@DirtiesContext(classMode= DirtiesContext.ClassMode.AFTER_CLASS)
+@Category(RequiresTimebase.class)
 public class TestTimebaseController {
 
     private static final Log LOGGER = LogFactory.getLog(TestTimebaseController.class);

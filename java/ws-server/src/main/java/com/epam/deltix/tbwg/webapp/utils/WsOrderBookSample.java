@@ -75,7 +75,7 @@ public class WsOrderBookSample implements StompSessionHandler {
         headers.put(ApiKeysAuthenticationService.SIGNATURE_HEADER, Arrays.asList(signature));
         headers.put(ApiKeysAuthenticationService.PAYLOAD_HEADER, Arrays.asList(payload));
 
-        StompSession session = stompClient.connect(
+        StompSession session = stompClient.connectAsync(
             TB_URL + "/stomp/v0",
             new WebSocketHttpHeaders(),
             headers,

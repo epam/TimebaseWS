@@ -2,7 +2,7 @@
   {
     "name": "testStream[testSymbol]",
     "lines": {
-      "BARS": {
+      "testSymbol_BARS": {
         "aggregationSizeMs": 10368000000,
         "newWindowSizeMs": 0,
         "points": [
@@ -12,7 +12,7 @@
             "close": "1062.449928304866",
             "low": "1042.089949939103",
             "high": "1091.239807327817",
-            "volume": "0",
+            "volume": "0.0",
             "exchange":"null"
           },
           {
@@ -21,7 +21,7 @@
             "close": "1040.01818173107",
             "low": "1035.129422388577",
             "high": "1069.201618573575",
-            "volume": "0",
+            "volume": "0.0",
             "exchange":"null"
           }
         ]

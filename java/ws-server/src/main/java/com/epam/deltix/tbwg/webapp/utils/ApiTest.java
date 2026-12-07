@@ -58,7 +58,7 @@ public class ApiTest {
         CountDownLatch latch = new CountDownLatch(requests);
         long start = System.currentTimeMillis();
         for (int i = 0; i < requests; i++) {
-            client.doHandshake(
+            client.execute(
                 new Handler(stats, latch),
                 headers,
                 URI.create(url)
